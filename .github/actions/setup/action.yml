@@ -30,7 +30,8 @@ runs:
     # https://github.com/actions/virtual-environments/issues/1187
     - name: tune linux network
       shell: bash
-      run: sudo ethtool -K eth0 tx off rx off
+      # Runner images no longer name the interface eth0, so tune the one the default route uses.
+      run: sudo ethtool -K "$(ip -o -4 route show to default | awk '{print $5}')" tx off rx off
 
     - name: Get versions from .tool-versions or use overrides
       shell: bash
