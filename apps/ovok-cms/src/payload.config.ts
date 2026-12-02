@@ -20,6 +20,7 @@ import { SYSTEM_COLLECTIONS } from './collections/systemCollections'
 import { Tenants } from './collections/Tenants'
 import { Translations } from './collections/Translations'
 import { Users } from './collections/Users'
+import { withBatchedInserts } from './db/batchedInserts'
 import { healthEndpoint } from './endpoints/health'
 import { provisionTenantEndpoint } from './endpoints/provisionTenant'
 import { schemaEndpoint } from './endpoints/schema'
@@ -65,15 +66,17 @@ export default buildConfig({
   collections: [Users, Tenants, ...CONTENT_COLLECTIONS, ...SYSTEM_COLLECTIONS],
   cors: '*',
   csrf: [],
-  db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
-    },
-    prodMigrations: migrations,
-    // Dev-mode schema push, on by default. Tests set PAYLOAD_DB_PUSH=false so
-    // they run against the migration-built schema — the one production gets —
-    // instead of letting push paper over migration gaps.
-    push: process.env.PAYLOAD_DB_PUSH !== 'false',
+  db: withBatchedInserts({
+    adapter: postgresAdapter({
+      pool: {
+        connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
+      },
+      prodMigrations: migrations,
+      // Dev-mode schema push, on by default. Tests set PAYLOAD_DB_PUSH=false so
+      // they run against the migration-built schema — the one production gets —
+      // instead of letting push paper over migration gaps.
+      push: process.env.PAYLOAD_DB_PUSH !== 'false',
+    }),
   }),
   editor: lexicalEditor(),
   endpoints: [healthEndpoint, provisionTenantEndpoint, schemaEndpoint],
