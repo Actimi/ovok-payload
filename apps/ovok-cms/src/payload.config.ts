@@ -96,8 +96,8 @@ export default buildConfig({
       collections: Object.fromEntries(tenantScopedSlugs.map((slug) => [slug, {}])),
       tenantField: {
         access: {
-          // Tenant assignment is driven by the Ovok proxy via the
-          // x-ovok-tenant-id header. Reject manual overrides on writes.
+          // The tenant comes only from the proxy's x-ovok-tenant-id header (the default below), never the body.
+          create: () => false,
           update: () => false,
         },
         // Assign the tenant from the proxy-authenticated user on create.
