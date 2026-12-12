@@ -301,6 +301,7 @@ jobs:
           name: e2e-prep-${{ github.sha }}
           path: e2e-prep.tar.zst
           if-no-files-found: error
+          retention-days: 1
 
   tests-e2e:
     runs-on: ubuntu-24.04
