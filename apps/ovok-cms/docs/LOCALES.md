@@ -2,13 +2,23 @@
 
 ## Current roster
 
-Every ISO 639-1 language (183 bare two-letter codes such as `de`, `it`, `zh`),
-with `en` as the default and fallback target — defined once in
+Every ISO 639-1 language (183 two-letter codes such as `de`, `it`, `zh`) plus
+the regional tags tenants need (`de-CH`, `fr-CH`, `it-CH`, `pt-BR`), with `en`
+as the default and fallback target — defined once in
 `packages/ovok-contracts/src/locales.ts` (`CMS_LOCALES`) and consumed by
 `payload.config.ts`. Fields marked `localized: true` store one value per
 locale; reads pick a locale via `?locale=` and fall back to the default when
 a translation is missing. `?locale=all` returns every translation at once
 (used by authoring UIs).
+
+## Per-tenant locales
+
+Each tenant enables a subset of the roster on its own document: `locales`,
+`defaultLocale` and `fallbackLocales` (a chain per locale, e.g.
+`{ "de-CH": ["de"] }`, then `defaultLocale`). `TenantLocalesSchema` in
+`@ovok/contracts` checks them on every write. The proxy reads and replaces the
+caller's own tenant's settings with `GET` / `PUT /api/_ovok/locales`; tenants
+stay closed to REST and GraphQL writes.
 
 ## Add a locale (e.g. `it`)
 
