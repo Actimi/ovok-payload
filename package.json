@@ -1,12 +1,8 @@
 {
-  "name": "payload-monorepo",
-  "version": "4.0.0-beta.0",
+  "name": "ovok-payload",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
     "build": "pnpm --filter @ovok/contracts --filter @ovok/control-plane --filter @actimi/ovok-cms build",
     "lint": "pnpm --filter @ovok/contracts --filter @actimi/ovok-cms lint",
