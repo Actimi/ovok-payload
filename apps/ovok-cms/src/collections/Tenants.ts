@@ -4,11 +4,12 @@ import { ovokInternalStrategy } from '../access/ovokInternal'
 
 export const Tenants: CollectionConfig = {
   slug: 'tenants',
+  // Only _ovok/tenants/provision writes tenants, in SQL behind the internal key.
   access: {
-    create: () => true,
+    create: () => false,
     delete: () => false,
     read: () => true,
-    update: () => true,
+    update: () => false,
   },
   admin: {
     useAsTitle: 'slug',
