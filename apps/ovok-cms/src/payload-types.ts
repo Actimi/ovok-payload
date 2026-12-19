@@ -297,6 +297,10 @@ export interface Config {
         | 'za'
         | 'zh'
         | 'zu'
+        | 'de-CH'
+        | 'fr-CH'
+        | 'it-CH'
+        | 'pt-BR'
       )
     | (
         | 'de'
@@ -482,6 +486,10 @@ export interface Config {
         | 'za'
         | 'zh'
         | 'zu'
+        | 'de-CH'
+        | 'fr-CH'
+        | 'it-CH'
+        | 'pt-BR'
       )[];
   globals: {};
   globalsSelect: {};
@@ -668,7 +676,11 @@ export interface Config {
     | 'yo'
     | 'za'
     | 'zh'
-    | 'zu';
+    | 'zu'
+    | 'de-CH'
+    | 'fr-CH'
+    | 'it-CH'
+    | 'pt-BR';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -747,6 +759,34 @@ export interface Tenant {
    * False when the project has disabled the CMS setting.
    */
   active?: boolean | null;
+  /**
+   * The locales this tenant enables, each one of CMS_LOCALES.
+   */
+  locales?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * The locale delivery uses when a request names none. One of locales.
+   */
+  defaultLocale?: string | null;
+  /**
+   * Per locale, the locales to try in order when it has no value, e.g. { "de-CH": ["de"] }. Then defaultLocale.
+   */
+  fallbackLocales?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   collection: 'tenants';
@@ -1021,6 +1061,9 @@ export interface Banner {
    */
   slug?: string | null;
   title: string;
+  /**
+   * Shown in the banner. Use {{startDate}} / {{endDate}} to display the start/end in each viewer's local time.
+   */
   body?: {
     root: {
       type: string;
@@ -1037,7 +1080,7 @@ export interface Banner {
     [k: string]: unknown;
   } | null;
   /**
-   * When the banner starts being shown to customers.
+   * When the maintenance begins — shown in the banner text. It does not control when the banner appears: a published banner shows immediately, until the end date.
    */
   startDate: string;
   /**
@@ -1327,6 +1370,9 @@ export interface TenantsSelect<T extends boolean = true> {
   medplumProjectId?: T;
   slug?: T;
   active?: T;
+  locales?: T;
+  defaultLocale?: T;
+  fallbackLocales?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -95,6 +95,18 @@ describe.skipIf(!hasDatabase)('ovok-cms tenant and user writes', () => {
     expect(await graphqlStatus(query)).toBe(403)
   })
 
+  it('refuses a proxy REST update of a tenant locales', async () => {
+    const body = { defaultLocale: 'de-CH', locales: ['de-CH', 'en'] }
+
+    expect(await restStatus('PATCH', ['tenants', projectTenantId], body)).toBe(403)
+  })
+
+  it('refuses a proxy GraphQL update of a tenant locales', async () => {
+    const query = `mutation { updateTenant(id: ${projectTenantId}, data: { defaultLocale: "de-CH", locales: ["de-CH", "en"] }) { id } }`
+
+    expect(await graphqlStatus(query)).toBe(403)
+  })
+
   it('refuses a proxy REST create of a user', async () => {
     expect(await restStatus('POST', ['users'], { email: 'author@example.com' })).toBe(403)
   })
