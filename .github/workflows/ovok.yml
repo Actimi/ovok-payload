@@ -38,6 +38,14 @@ jobs:
       - run: pnpm --filter @ovok/contracts build
       - run: pnpm --filter @ovok/contracts test
 
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @ovok/contracts --filter @actimi/ovok-cms lint --quiet
+
   control-plane:
     name: ovok-control-plane
     runs-on: ubuntu-24.04
