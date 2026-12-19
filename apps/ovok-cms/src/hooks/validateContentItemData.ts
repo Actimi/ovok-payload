@@ -5,17 +5,17 @@ import { APIError } from 'payload'
 
 import type { ContentItem, ContentType } from '../payload-types'
 
-type FieldDefinition = NonNullable<ContentType['fields']>[number]
+export type FieldDefinition = NonNullable<ContentType['fields']>[number]
 type FieldType = FieldDefinition['type']
-type ItemData = Record<string, unknown>
-type RelationId = number | string
+export type ItemData = Record<string, unknown>
+export type RelationId = number | string
 
 export type ItemDataIssue = { field: string; message: string }
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isPresent = (value: unknown) => value !== undefined && value !== null && value !== ''
+export const isPresent = (value: unknown) => value !== undefined && value !== null && value !== ''
 
 const isRelationId = (value: unknown): value is RelationId =>
   (typeof value === 'number' && Number.isInteger(value)) ||
@@ -151,7 +151,7 @@ export const findItemDataIssues = ({
   ]
 }
 
-const idOf = (value: unknown): RelationId | undefined =>
+export const idOf = (value: unknown): RelationId | undefined =>
   isPlainObject(value) ? (value.id as RelationId) : (value as RelationId | undefined)
 
 type ItemContext = {
@@ -163,51 +163,77 @@ type ItemContext = {
   tenantId: RelationId
 }
 
-const missingIdIssues = (field: FieldDefinition, ids: RelationId[], foundIds: RelationId[]) => {
-  const found = new Set(foundIds.map(String))
+/** What is wrong with a reference field's ids, given the ones that name a target in the tenant. */
+export const referenceIssuesFor = (
+  field: FieldDefinition,
+  ids: RelationId[],
+  foundIds: ReadonlySet<string>,
+): ItemDataIssue[] => {
+  if (ids.length > 0 && field.type === 'relationship' && !field.relationTo) {
+    return [{ field: field.key, message: `${field.key} has no relationTo in its content type.` }]
+  }
   return ids
-    .filter((id) => !found.has(String(id)))
+    .filter((id) => !foundIds.has(String(id)))
     .map((id) => ({
       field: field.key,
       message: `${field.key} points at ${id}, which this tenant has no ${field.type === 'media' ? 'media' : `${field.relationTo} item`} for.`,
     }))
 }
 
+export const referenceIdsOf = (field: FieldDefinition, data: ItemData): RelationId[] =>
+  singleValuesOf(field, data[field.key]).filter(isRelationId)
+
 const referenceTargetWhere = (field: FieldDefinition): undefined | Where =>
   field.type === 'relationship' ? { 'contentType.slug': { equals: field.relationTo } } : undefined
+
+/** The ids among `ids` that name something this reference field may point at in the tenant, in one query. */
+export const findReferenceTargets = async ({
+  field,
+  ids,
+  req,
+  tenantId,
+}: {
+  field: FieldDefinition
+  ids: RelationId[]
+  req: PayloadRequest
+  tenantId: RelationId
+}): Promise<Set<string>> => {
+  // Every target is a Postgres serial row, so an id that is not an integer names nothing.
+  const queryableIds = ids.filter((id) => Number.isSafeInteger(Number(id)))
+  if (queryableIds.length === 0 || (field.type === 'relationship' && !field.relationTo)) {
+    return new Set()
+  }
+  const targetWhere = referenceTargetWhere(field)
+  const { docs } = await req.payload.find({
+    collection: field.type === 'media' ? 'media' : 'content-items',
+    depth: 0,
+    limit: queryableIds.length,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    where: {
+      and: [
+        { id: { in: queryableIds } },
+        { tenant: { equals: tenantId } },
+        ...(targetWhere ? [targetWhere] : []),
+      ],
+    },
+  })
+  return new Set(docs.map(({ id }) => String(id)))
+}
 
 const referenceIssues = async (
   context: ItemContext,
   field: FieldDefinition,
 ): Promise<ItemDataIssue[]> => {
-  const ids = singleValuesOf(field, context.data[field.key]).filter(isRelationId)
-  if (ids.length === 0) {
-    return []
-  }
-  if (field.type === 'relationship' && !field.relationTo) {
-    return [{ field: field.key, message: `${field.key} has no relationTo in its content type.` }]
-  }
-  const targetWhere = referenceTargetWhere(field)
-  const { docs } = await context.req.payload.find({
-    collection: field.type === 'media' ? 'media' : 'content-items',
-    depth: 0,
-    limit: ids.length,
-    overrideAccess: true,
-    pagination: false,
-    req: context.req,
-    where: {
-      and: [
-        { id: { in: ids } },
-        { tenant: { equals: context.tenantId } },
-        ...(targetWhere ? [targetWhere] : []),
-      ],
-    },
-  })
-  return missingIdIssues(
+  const ids = referenceIdsOf(field, context.data)
+  const foundIds = await findReferenceTargets({
     field,
     ids,
-    docs.map(({ id }) => id),
-  )
+    req: context.req,
+    tenantId: context.tenantId,
+  })
+  return referenceIssuesFor(field, ids, foundIds)
 }
 
 const uniqueIssues = async (
@@ -236,7 +262,7 @@ const uniqueIssues = async (
     : []
 }
 
-const REFERENCE_TYPES: ReadonlySet<FieldType> = new Set(['media', 'relationship'])
+export const REFERENCE_TYPES: ReadonlySet<FieldType> = new Set(['media', 'relationship'])
 
 const databaseIssues = async (context: ItemContext): Promise<ItemDataIssue[]> => {
   const checks = context.fields.flatMap((field) => [
@@ -250,7 +276,7 @@ const refuse = (issues: ItemDataIssue[]): never => {
   throw new APIError(issues.map(({ message }) => message).join(' '), 422, { errors: issues }, true)
 }
 
-const findTenantLocales = async (
+export const findTenantLocales = async (
   req: PayloadRequest,
   tenantId: RelationId,
 ): Promise<TenantLocales> => {
