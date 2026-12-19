@@ -62,7 +62,7 @@ Idempotent tenant provisioning (control plane only). Requires `x-ovok-internal-k
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `tenants`       | Project registry (Payload side)                                                          |
 | `content-types` | Dynamic content type definitions                                                         |
-| `content-items` | Content rows per type                                                                    |
+| `content-items` | Content rows per type; `data` is checked against the type's fields on write              |
 | `media`         | Uploaded assets (CDN URLs when `CDN_URL` set)                                            |
 | `posts`         | Localized blog posts (title/excerpt/content per locale, media, publishedAt, status)      |
 | `release-notes` | Localized changelog posts (title/excerpt/body per locale, tags, publishedAt)             |

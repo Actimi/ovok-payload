@@ -945,7 +945,7 @@ export interface ContentItem {
   slug?: string | null;
   status: 'draft' | 'published';
   /**
-   * Field values keyed by the content-type field `key`. The dashboard renders the right input per field-type; the public-delivery API returns this object verbatim.
+   * Field values keyed by the content-type field `key`, checked against its definitions on write. A localized field holds { locale: value }.
    */
   data:
     | {
