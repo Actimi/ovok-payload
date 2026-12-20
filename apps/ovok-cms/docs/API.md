@@ -61,7 +61,7 @@ Idempotent tenant provisioning (control plane only). Requires `x-ovok-internal-k
 | Slug            | Purpose                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `tenants`       | Project registry (Payload side)                                                          |
-| `content-types` | Dynamic content type definitions                                                         |
+| `content-types` | Dynamic content type definitions; an update existing items would fail is refused (422)   |
 | `content-items` | Content rows per type; `data` is checked against the type's fields on write              |
 | `media`         | Uploaded assets (CDN URLs when `CDN_URL` set)                                            |
 | `posts`         | Localized blog posts (title/excerpt/content per locale, media, publishedAt, status)      |
@@ -71,6 +71,12 @@ Idempotent tenant provisioning (control plane only). Requires `x-ovok-internal-k
 | `users`         | Synthetic auth collection (not populated)                                                |
 
 All tenant-scoped collections include `tenant` (multi-tenant plugin) and `environment` fields.
+
+A `content-types` update is checked against the type's items in the tenant. If any item would fail
+the new field definitions (a field removed or made required, a type change, select options removed,
+`unique` turned on over duplicates, `relationTo` changed, `localized` toggled), it answers 422 with
+`errors[0].data.errors[]` of `{ field, count, examples, message }`: the items broken per field and up
+to three of their slugs (`#<id>` for an item with none).
 
 ### Localization
 
