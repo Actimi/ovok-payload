@@ -1,11 +1,6 @@
 packages:
-  - 'packages/*'
   - 'apps/*'
-  - 'tools/*'
-  - 'test'
-  - 'templates/blank'
-  - 'templates/website'
-  - 'templates/ecommerce'
+  - 'packages/*'
 
 updateNotifier: false
 symlink: true
