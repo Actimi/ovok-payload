@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { APIError } from 'payload'
 
+import { refuseBreakingContentTypeChange } from '../hooks/refuseBreakingContentTypeChange'
+
 /**
  * Payload coerces a non-array `fields` to `[]` during field sanitization, which
  * would store a mis-shaped write as "no fields" behind a 201. Refuse it on the
@@ -159,6 +161,7 @@ export const ContentTypes: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeChange: [refuseBreakingContentTypeChange],
     beforeOperation: [
       (args) => {
         // Operations that carry no body leave `data` undefined, which the guard passes.

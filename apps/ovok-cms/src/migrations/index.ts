@@ -12,6 +12,7 @@ import * as migration_20261017_010000_locales_all_iso from './20261017_010000_lo
 import * as migration_20261023_000000_system_tenant from './20261023_000000_system_tenant'
 import * as migration_20261112_000000_banners from './20261112_000000_banners'
 import * as migration_20261121_000000_content_types_public from './20261121_000000_content_types_public'
+import * as migration_20261219_000000_tenant_locales from './20261219_000000_tenant_locales'
 
 export const migrations = [
   {
@@ -83,5 +84,10 @@ export const migrations = [
     name: '20261121_000000_content_types_public',
     down: migration_20261121_000000_content_types_public.down,
     up: migration_20261121_000000_content_types_public.up,
+  },
+  {
+    name: '20261219_000000_tenant_locales',
+    down: migration_20261219_000000_tenant_locales.down,
+    up: migration_20261219_000000_tenant_locales.up,
   },
 ]

@@ -22,6 +22,7 @@ import { Translations } from './collections/Translations'
 import { Users } from './collections/Users'
 import { withBatchedInserts } from './db/batchedInserts'
 import { healthEndpoint } from './endpoints/health'
+import { getLocalesEndpoint, putLocalesEndpoint } from './endpoints/locales'
 import { provisionTenantEndpoint } from './endpoints/provisionTenant'
 import { schemaEndpoint } from './endpoints/schema'
 import { migrations } from './migrations/index'
@@ -79,7 +80,13 @@ export default buildConfig({
     }),
   }),
   editor: lexicalEditor(),
-  endpoints: [healthEndpoint, provisionTenantEndpoint, schemaEndpoint],
+  endpoints: [
+    healthEndpoint,
+    provisionTenantEndpoint,
+    schemaEndpoint,
+    getLocalesEndpoint,
+    putLocalesEndpoint,
+  ],
   // Multi-language content (carehub-product-roadmap#895). Fields marked
   // `localized: true` store one value per locale; reads pick a locale via
   // `?locale=` and fall back to the default when a translation is missing.
@@ -96,8 +103,8 @@ export default buildConfig({
       collections: Object.fromEntries(tenantScopedSlugs.map((slug) => [slug, {}])),
       tenantField: {
         access: {
-          // Tenant assignment is driven by the Ovok proxy via the
-          // x-ovok-tenant-id header. Reject manual overrides on writes.
+          // The tenant comes only from the proxy's x-ovok-tenant-id header (the default below), never the body.
+          create: () => false,
           update: () => false,
         },
         // Assign the tenant from the proxy-authenticated user on create.
